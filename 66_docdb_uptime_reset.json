@@ -1,0 +1,24 @@
+{
+  "name": "[PERKINS] DocumentDB instance uptime reset",
+  "type": "query alert",
+  "query": "change(avg(last_5m),last_5m):avg:aws.docdb.engine_uptime{region:us-east-1 AND aws_account IN (673786334990,426674444186,199570264848) AND application:gcralsp} by {aws_account,dbinstanceidentifier} < 0",
+  "message": "{{#is_alert}}\nDocumentDB engine uptime decreased, consistent with an instance restart.\nAWS account: {{aws_account.name}} | Database: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Check DocumentDB events for maintenance, reboot or failover.\n2. Confirm writer/replica roles, connectivity and application error rates.\n3. Correlate approved changes; escalate unexpected service interruption.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: DocumentDB instance uptime reset.\nAWS account: {{aws_account.name}} | Database: {{dbinstanceidentifier.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n{{#is_exact_match \"aws_account.name\" \"673786334990\"}}\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com\n{{/is_exact_match}}\n{{#is_exact_match \"aws_account.name\" \"426674444186\" \"199570264848\"}}\n@team-perkins-dev-team\n{{/is_exact_match}}",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:66"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 0
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

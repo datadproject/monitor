@@ -1,0 +1,24 @@
+{
+  "name": "[PERKINS] Amazon Connect throttled calls",
+  "type": "query alert",
+  "query": "sum(last_5m):sum:aws.connect.throttled_calls{region:us-east-1 AND aws_account IN (673786334990,426674444186,199570264848)} by {aws_account,instanceid}.as_count() > 0",
+  "message": "{{#is_alert}}\nVoice calls were rejected because the supported call rate was exceeded.\nAWS account: {{aws_account.name}} | Connect instance: {{instanceid.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Compare incoming/outbound call rate with service quotas.\n2. Inspect campaign and dispatcher retry behavior.\n3. Coordinate mitigation with Connect owner.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: Amazon Connect throttled calls.\nAWS account: {{aws_account.name}} | Connect instance: {{instanceid.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n{{#is_exact_match \"aws_account.name\" \"673786334990\"}}\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com\n{{/is_exact_match}}\n{{#is_exact_match \"aws_account.name\" \"426674444186\" \"199570264848\"}}\n@team-perkins-dev-team\n{{/is_exact_match}}",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:69"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 0
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

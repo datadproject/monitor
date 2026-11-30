@@ -1,0 +1,24 @@
+{
+  "name": "[PERKINS] Argo workflow controller errors",
+  "type": "query alert",
+  "query": "sum(last_5m):sum:argo_workflows.error.count{kube_namespace:argo AND kube_cluster_name IN (perkins-gcralsp-production-primary-ekscluster,perkins-gcralsp-test-primary-ekscluster,perkins-gcralsp-development-primary-ekscluster) AND cause IN (operationpanic,cronworkflowsubmissionerror,cronworkflowspecerror)} by {kube_cluster_name,kube_namespace,cause}.as_count() > 0",
+  "message": "{{#is_alert}}\nArgo controller reported a monitored error cause.\nCluster: {{kube_cluster_name.name}} | Namespace: {{kube_namespace.name}} | Cause: {{cause.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Check controller logs and workflow/CronWorkflow status in Argo.\n2. Review the affected workflow specification, recent changes and controller health.\n3. Escalate controller panic or repeated submission/spec failures.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: Argo workflow controller errors.\nCluster: {{kube_cluster_name.name}} | Namespace: {{kube_namespace.name}} | Cause: {{cause.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n{{#is_match \"kube_cluster_name.name\" \"-production-\"}}\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com\n{{/is_match}}\n{{#is_match \"kube_cluster_name.name\" \"-development-\" \"-test-\"}}\n@team-perkins-dev-team\n{{/is_match}}",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:73"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 0
+    },
+    "evaluation_delay": 0,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

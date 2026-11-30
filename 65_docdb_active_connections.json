@@ -1,0 +1,28 @@
+{
+  "name": "[PERKINS] DocumentDB active connections high",
+  "type": "query alert",
+  "query": "avg(last_5m):avg:aws.docdb.database_connections_active_max{application:gcralsp AND environment:production AND aws_account:673786334990 AND region:us-east-1} by {dbinstanceidentifier} > 990",
+  "message": "{{#is_alert}}\nActive database connections are nearing the instance active-connection quota.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Review active versus total open connections and application pool settings.\n2. Check slow queries, CPU, memory and connection spikes.\n3. Coordinate any pool or capacity adjustment with application and database owners.\n{{/is_alert}}\n{{#is_warning}}\nEarly warning: DocumentDB active connections high.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Warning threshold: {{warn_threshold}}.\nReview the trend and follow the investigation steps before impact increases.\n1. Review active versus total open connections and application pool settings.\n2. Check slow queries, CPU, memory and connection spikes.\n3. Coordinate any pool or capacity adjustment with application and database owners.\n{{/is_warning}}\n{{#is_recovery}}\nRecovered: DocumentDB active connections high.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:65",
+    "env:production"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 990,
+      "warning": 880,
+      "critical_recovery": 935,
+      "warning_recovery": 825
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

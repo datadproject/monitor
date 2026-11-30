@@ -1,0 +1,28 @@
+{
+  "name": "[PERKINS] DocumentDB free local storage low",
+  "type": "query alert",
+  "query": "avg(last_5m):avg:aws.docdb.free_local_storage{application:gcralsp AND environment:production AND aws_account:673786334990 AND region:us-east-1} by {dbinstanceidentifier} < 3328599654",
+  "message": "{{#is_alert}}\nDocumentDB capacity is critically low; database operations may degrade.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Review temporary storage consumption, long-running queries and index operations.\n2. Compare both instances; distinguish temporary storage from shared cluster volume.\n3. Escalate sustained storage pressure to the database team.\n{{/is_alert}}\n{{#is_warning}}\nEarly warning: DocumentDB free local storage low.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Warning threshold: {{warn_threshold}}.\nReview the trend and follow the investigation steps before impact increases.\n1. Review temporary storage consumption, long-running queries and index operations.\n2. Compare both instances; distinguish temporary storage from shared cluster volume.\n3. Escalate sustained storage pressure to the database team.\n{{/is_warning}}\n{{#is_recovery}}\nRecovered: DocumentDB free local storage low.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:63",
+    "env:production"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 3328599654,
+      "warning": 6657199309,
+      "critical_recovery": 3994319585,
+      "warning_recovery": 7322919240
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

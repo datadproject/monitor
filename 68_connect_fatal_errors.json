@@ -1,0 +1,24 @@
+{
+  "name": "[PERKINS] Amazon Connect contact flow fatal errors",
+  "type": "query alert",
+  "query": "sum(last_5m):sum:aws.connect.contact_flow_fatal_errors{region:us-east-1 AND aws_account IN (673786334990,426674444186,199570264848)} by {aws_account,instanceid,contactflowname}.as_count() > 0",
+  "message": "{{#is_alert}}\nA contact flow failed to execute due to a system error.\nAWS account: {{aws_account.name}} | Connect instance: {{instanceid.name}} | Flow: {{contactflowname.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Inspect affected flow and AWS Connect service health.\n2. Check dependencies, recent flow releases and Lambda failures.\n3. Escalate to the contact-center owner.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: Amazon Connect contact flow fatal errors.\nAWS account: {{aws_account.name}} | Connect instance: {{instanceid.name}} | Flow: {{contactflowname.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n{{#is_exact_match \"aws_account.name\" \"673786334990\"}}\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com\n{{/is_exact_match}}\n{{#is_exact_match \"aws_account.name\" \"426674444186\" \"199570264848\"}}\n@team-perkins-dev-team\n{{/is_exact_match}}",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:68"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 0
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

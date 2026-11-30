@@ -1,0 +1,28 @@
+{
+  "name": "[PERKINS] DocumentDB freeable memory low",
+  "type": "query alert",
+  "query": "avg(last_5m):avg:aws.docdb.freeable_memory{application:gcralsp AND environment:production AND aws_account:673786334990 AND region:us-east-1} by {dbinstanceidentifier} < 1717986918",
+  "message": "{{#is_alert}}\nDocumentDB capacity is critically low; database operations may degrade.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Compare freeable memory with CPU, swap and connection activity in CloudWatch.\n2. Review query workload and recent changes; check both writer and replica.\n3. Escalate sustained memory pressure to the database team; do not resize without change approval.\n{{/is_alert}}\n{{#is_warning}}\nEarly warning: DocumentDB freeable memory low.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}} | Warning threshold: {{warn_threshold}}.\nReview the trend and follow the investigation steps before impact increases.\n1. Compare freeable memory with CPU, swap and connection activity in CloudWatch.\n2. Review query workload and recent changes; check both writer and replica.\n3. Escalate sustained memory pressure to the database team; do not resize without change approval.\n{{/is_warning}}\n{{#is_recovery}}\nRecovered: DocumentDB freeable memory low.\nDatabase: {{dbinstanceidentifier.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:62",
+    "env:production"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 1717986918,
+      "warning": 3435973837,
+      "critical_recovery": 2061584302,
+      "warning_recovery": 3779571220
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

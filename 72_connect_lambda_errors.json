@@ -1,27 +1,25 @@
 {
-  "name": "[ALL ENVS] Lambda errors for Amazon Connect functions",
+  "name": "[PERKINS] Lambda errors for production Amazon Connect functions",
   "type": "query alert",
-  "query": "sum(last_5m):sum:aws.lambda.errors{__CONNECT_LAMBDA_SCOPE__} by {__ENV_GROUP_TAG__,__LAMBDA_FUNCTION_TAG__}.as_count() > 0",
-  "message": "{{#is_alert}}\n**ALERT** — Lambda errors for Amazon Connect functions\nEnvironment: {{__ENV_GROUP_TAG__.name}}\nAffected resource: use Datadog monitor group tags.\nCurrent value: {{value}}\nCondition: Only production Amazon Connect Lambda functions, not unrelated Lambdas.\nAction: Review the affected resource, recent changes and relevant logs/events; follow the team runbook.\n{{#is_exact_match \"__ENV_GROUP_TAG__.name\" \"__PROD_ENV_VALUE__\"}}\n{{override_priority 'P2'}}\n@GRP_FSA-IncM-team@peraton.com @servicenow-fsaprod\n{{else}}\n{{override_priority 'P3'}}\n__DEV_TEAM_NOTIFICATION_HANDLE__\n{{/is_exact_match}}\n{{/is_alert}}\n\n{{#is_warning}}\n**WARNING** — Lambda errors for Amazon Connect functions\nEnvironment: {{__ENV_GROUP_TAG__.name}}\nCurrent value: {{value}}\nAction: Review the trend and investigate before user impact.\n{{#is_exact_match \"__ENV_GROUP_TAG__.name\" \"__PROD_ENV_VALUE__\"}}\n{{override_priority 'P3'}}\n@GRP_FSA-IncM-team@peraton.com @servicenow-fsaprod\n{{else}}\n{{override_priority 'P4'}}\n__DEV_TEAM_NOTIFICATION_HANDLE__\n{{/is_exact_match}}\n{{/is_warning}}\n\n{{#is_recovery}}\n**RECOVERY** — Lambda errors for Amazon Connect functions\nEnvironment: {{__ENV_GROUP_TAG__.name}}\nCurrent value: {{value}}\n{{#is_exact_match \"__ENV_GROUP_TAG__.name\" \"__PROD_ENV_VALUE__\"}}\n@GRP_FSA-IncM-team@peraton.com @servicenow-fsaprod\n{{else}}\n__DEV_TEAM_NOTIFICATION_HANDLE__\n{{/is_exact_match}}\n{{/is_recovery}}",
+  "query": "sum(last_5m):sum:aws.lambda.errors{aws_account:673786334990 AND region:us-east-1 AND functionname:gcralsp-production-connect-*} by {functionname}.as_count() > 0",
+  "message": "{{#is_alert}}\nA production Connect Lambda invocation returned an error.\nLambda: {{functionname.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Review function error logs, invocation volume and recent deployments.\n2. Check timeouts, permissions, dependencies and Connect flow error branches.\n3. Escalate sustained or customer-impacting failures to application owners.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: Lambda errors for production Amazon Connect functions.\nLambda: {{functionname.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com",
   "tags": [
-    "managed_by:json-import",
-    "source:monitor-checklist",
-    "monitor_key:connect_lambda_errors",
-    "technology:amazon_connect_lambda",
-    "deployment:review-required",
-    "scope:all-environments"
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:72",
+    "env:production"
   ],
-  "priority": 2,
-  "draft_status": "draft",
   "options": {
-    "notify_no_data": false,
-    "require_full_window": false,
     "include_tags": true,
+    "new_group_delay": 60,
     "notify_audit": false,
-    "renotify_interval": 0,
     "thresholds": {
       "critical": 0
     },
-    "evaluation_delay": 300
-  }
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
 }

@@ -1,0 +1,26 @@
+{
+  "name": "[PERKINS] DocumentDB volume usage high",
+  "type": "query alert",
+  "query": "min(last_30m):avg:aws.docdb.volume_bytes_used{application:gcralsp AND environment:production AND aws_account:673786334990 AND region:us-east-1} by {dbclusteridentifier} > 119626865102029",
+  "message": "{{#is_alert}}\nShared DocumentDB storage has exceeded the provisional capacity threshold.\nCluster: {{dbclusteridentifier.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Compare volume growth over the last 7 and 30 days.\n2. Review ingestion, data retention and recent bulk operations.\n3. Confirm the approved project storage ceiling with the database owner; replace this provisional threshold if lower.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: DocumentDB volume usage high.\nCluster: {{dbclusteridentifier.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:64",
+    "env:production"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 60,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 119626865102029,
+      "critical_recovery": 112589990684262
+    },
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
+}

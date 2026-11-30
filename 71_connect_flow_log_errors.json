@@ -1,0 +1,22 @@
+{
+  "name": "[PERKINS] Amazon Connect contact flow log errors",
+  "type": "log alert",
+  "query": "logs(\"env:(production OR test OR development) @ContactFlowId:* @Results:(Error OR Timeout)\").index(\"*\").rollup(\"count\").by(\"env,@ContactFlowId,@ContactFlowModuleType\").last(\"5m\") > 0",
+  "message": "{{#is_alert}}\nA Connect flow reported Error or Timeout (including Lambda call-level failures routed to those branches).\nEnvironment: {{env.name}} | Flow/block: inspect matched log groups in Datadog.\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Verify the flow and block in the CloudWatch/Datadog logs.\n2. Distinguish expected branches from failures; check Lambda invocation failures and retries.\n3. Do not include customer contact data in incident notifications.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: Amazon Connect contact flow log errors.\nEnvironment: {{env.name}} | Flow/block: inspect matched log groups in Datadog.\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n{{#is_exact_match \"env.name\" \"production\"}}\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com\n{{/is_exact_match}}\n{{#is_exact_match \"env.name\" \"test\" \"development\"}}\n@team-perkins-dev-team\n{{/is_exact_match}}",
+  "tags": [
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:71"
+  ],
+  "options": {
+    "include_tags": true,
+    "new_group_delay": 0,
+    "notify_audit": false,
+    "thresholds": {
+      "critical": 0
+    },
+    "on_missing_data": "resolve"
+  },
+  "draft_status": "draft"
+}

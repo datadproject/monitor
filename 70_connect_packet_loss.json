@@ -1,27 +1,25 @@
 {
-  "name": "[ALL ENVS] Connect media packet loss causing call-drop risk",
+  "name": "[PERKINS] Amazon Connect media packet loss high",
   "type": "query alert",
-  "query": "max(last_5m):max:aws.connect.to_instance_packet_loss_rate.maximum{__CONNECT_SCOPE__} by {__ENV_GROUP_TAG__,__CONNECT_INSTANCE_TAG__} > 0.20",
-  "message": "{{#is_alert}}\n**ALERT** — Connect media packet loss causing call-drop risk\nEnvironment: {{__ENV_GROUP_TAG__.name}}\nAffected resource: use Datadog monitor group tags.\nCurrent value: {{value}}\nCondition: Packet loss ratio > 0.20 in the last 5m; check whether data supports stream/participant dimensions.\nAction: Review the affected resource, recent changes and relevant logs/events; follow the team runbook.\n{{#is_exact_match \"__ENV_GROUP_TAG__.name\" \"__PROD_ENV_VALUE__\"}}\n{{override_priority 'P2'}}\n@GRP_FSA-IncM-team@peraton.com @servicenow-fsaprod\n{{else}}\n{{override_priority 'P3'}}\n__DEV_TEAM_NOTIFICATION_HANDLE__\n{{/is_exact_match}}\n{{/is_alert}}\n\n{{#is_warning}}\n**WARNING** — Connect media packet loss causing call-drop risk\nEnvironment: {{__ENV_GROUP_TAG__.name}}\nCurrent value: {{value}}\nAction: Review the trend and investigate before user impact.\n{{#is_exact_match \"__ENV_GROUP_TAG__.name\" \"__PROD_ENV_VALUE__\"}}\n{{override_priority 'P3'}}\n@GRP_FSA-IncM-team@peraton.com @servicenow-fsaprod\n{{else}}\n{{override_priority 'P4'}}\n__DEV_TEAM_NOTIFICATION_HANDLE__\n{{/is_exact_match}}\n{{/is_warning}}\n\n{{#is_recovery}}\n**RECOVERY** — Connect media packet loss causing call-drop risk\nEnvironment: {{__ENV_GROUP_TAG__.name}}\nCurrent value: {{value}}\n{{#is_exact_match \"__ENV_GROUP_TAG__.name\" \"__PROD_ENV_VALUE__\"}}\n@GRP_FSA-IncM-team@peraton.com @servicenow-fsaprod\n{{else}}\n__DEV_TEAM_NOTIFICATION_HANDLE__\n{{/is_exact_match}}\n{{/is_recovery}}",
+  "query": "max(last_5m):max:aws.connect.to_instance_packet_loss_rate.maximum{region:us-east-1 AND aws_account IN (673786334990,426674444186,199570264848)} by {aws_account,instanceid,participant,streamtype,connectiontype} > 0.2",
+  "message": "{{#is_alert}}\nConnect media packet loss exceeded the spreadsheet threshold (0.20 ratio / 20%).\nAWS account: {{aws_account.name}} | Instance: {{instanceid.name}} | Participant: {{participant.name}} | Stream: {{streamtype.name}} | Connection: {{connectiontype.name}}\nObserved: {{value}} | Critical threshold: {{threshold}}.\n\n**Investigate**\n1. Review affected stream, participant and connection type.\n2. Correlate call-quality metrics and network path, VPN/proxy or endpoint issues.\n3. Escalate persistent degradation to the voice/network team.\n{{/is_alert}}\n{{#is_recovery}}\nRecovered: Amazon Connect media packet loss high.\nAWS account: {{aws_account.name}} | Instance: {{instanceid.name}} | Participant: {{participant.name}} | Stream: {{streamtype.name}} | Connection: {{connectiontype.name}}\nObserved: {{value}}. Confirm service health and review any related incident.\n{{/is_recovery}}\n\n{{#is_exact_match \"aws_account.name\" \"673786334990\"}}\n@servicenow-fsaprod\n@GRP_FSA-IncM-team@peraton.com\n{{/is_exact_match}}\n{{#is_exact_match \"aws_account.name\" \"426674444186\" \"199570264848\"}}\n@team-perkins-dev-team\n{{/is_exact_match}}",
   "tags": [
-    "managed_by:json-import",
-    "source:monitor-checklist",
-    "monitor_key:connect_packet_loss",
-    "technology:amazon_connect",
-    "deployment:review-required",
-    "scope:all-environments"
+    "system:perkins",
+    "team:perkins-dev-team",
+    "team:perkins-sre-team",
+    "monitor_requirement:70"
   ],
-  "priority": 2,
-  "draft_status": "draft",
   "options": {
-    "notify_no_data": false,
-    "require_full_window": false,
     "include_tags": true,
+    "new_group_delay": 60,
     "notify_audit": false,
-    "renotify_interval": 0,
     "thresholds": {
-      "critical": 0.2
+      "critical": 0.2,
+      "critical_recovery": 0.15
     },
-    "evaluation_delay": 300
-  }
+    "evaluation_delay": 900,
+    "require_full_window": false,
+    "notify_no_data": false
+  },
+  "draft_status": "draft"
 }
